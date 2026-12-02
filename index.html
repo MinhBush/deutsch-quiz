@@ -2813,14 +2813,14 @@ function syncChip(){if(!SYNC_URL||!PID)return '';const c=syncCfg(PID);
  return `<div class="card syncc" id="syncc"><span class="dot ${!c?'':SY.st=='busy'?'busy':SY.st=='err'?'err':'ok'}"></span><span>☁ ${t}</span><button class="lnk" id="syd">Thiết bị</button></div>`}
 async function syncNow(o){o=o||{};const pid=PID,c=syncCfg(pid);if(!SYNC_URL||!c||SY.busy)return;SY.busy=true;syncSet('busy');
  try{const r=await api({action:'pull',pid,h:c.h,dev:c.dev});
-  if(r.err){SY.busy=false;if(r.err=='device'||r.err=='pin'||r.err=='nopin'){ls.set('gaq_sync_'+pid,null);try{localStorage.removeItem('gaq_sync_'+pid)}catch(e){}syncSet('err',r.err=='device'?'Máy này đã bị gỡ khỏi hồ sơ':'PIN đã đổi, cần liên kết lại')}else syncSet('err',r.err=='locked'?`Tạm khóa ${r.mins} phút`:'Lỗi máy chủ');return}
+  if(r.err){SY.busy=false;if(r.err=='device'||r.err=='pin'||r.err=='nopin'){ls.set('gaq_sync_'+pid,null);try{localStorage.removeItem('gaq_sync_'+pid)}catch(e){}syncSet('err',r.err=='device'?'Máy này đã bị gỡ khỏi hồ sơ':'PIN đã đổi, cần liên kết lại')}else syncSet('err',r.err=='locked'?`Tạm khóa ${r.mins} phút`:'Lỗi máy chủ: '+String(r.msg||r.err).slice(0,80));try{console.warn('sync pull error',r)}catch(x){}return}
   SY.devices=r.devices||[];if(pid!==PID){SY.busy=false;return}
   const L=readLocal(pid),M=mergeAll(L,r.data),changed=JSON.stringify(M)!==JSON.stringify(L);
   if(changed){writeLocal(pid,M);best=store.get();LOG=ls.get('gaq_log_'+pid,[]);NOTES=ls.get('gaq_notes_'+pid,{})}
-  if(JSON.stringify(M)!==JSON.stringify(r.data||{})){const w=await api({action:'push',pid,h:c.h,dev:c.dev,data:M});if(w.err)throw new Error(w.err)}
+  if(JSON.stringify(M)!==JSON.stringify(r.data||{})){const w=await api({action:'push',pid,h:c.h,dev:c.dev,data:M});if(w.err){SY.busy=false;syncSet('err','Lỗi khi gửi lên máy chủ: '+String(w.msg||w.err).slice(0,80));try{console.warn('sync push error',w)}catch(x){}return}}
   SY.busy=false;syncSet('ok');
   if(changed&&(o.render||!new URL(location.href).search.replace(/[?&]p=\w+/,'')))route();else if(changed)side()}
- catch(e){SY.busy=false;syncSet('err','Không kết nối được máy chủ')}}
+ catch(e){SY.busy=false;syncSet('err','Không kết nối được máy chủ ('+String(e&&e.message||e).slice(0,60)+')')}}
 setInterval(()=>{if(document.visibilityState=='visible'&&PID&&!secure)syncNow()},180000);
 document.addEventListener('visibilitychange',()=>{if(!PID||secure)return;if(document.visibilityState=='visible')syncNow();else{clearTimeout(SY.timer);SY.timer=null;syncNow()}});
 function linkPage(id,full){const P=PROFILES[id];app.innerHTML=`<div class="lkf"><h1>☁ Liên kết thiết bị</h1><p class="sub">Đăng nhập hồ sơ <b>${P.name}</b> trên máy này để dùng chung tiến độ với các máy khác. Mỗi hồ sơ được liên kết tối đa 3 thiết bị.</p><div class="card" id="lk"><p class="lv">Đang kiểm tra…</p></div>
