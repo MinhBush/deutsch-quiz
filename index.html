@@ -47,6 +47,12 @@ h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.05rem;margin:1.6em 0 .5em;color
 .al-dlg.hide-vi .al-vi{display:none}
 .al-dlg.hide-de .al-de{filter:blur(6px);user-select:none}.al-dlg.hide-de .rev .al-de{filter:none}
 .al-rp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border:1px solid var(--acc);border-radius:12px}.al-rp p{margin:0;flex:1 1 240px}
+.wkp{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0 6px}
+.wk-d{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font-size:.75rem;line-height:1.35;display:flex;flex-direction:column;gap:2px;min-width:0}
+.wk-d b{font-size:.85rem}.wk-d .wk-n{display:block;background:none;height:auto;font-style:normal;color:var(--ok);font-weight:700;min-height:1em}
+.wk-now{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.wk-sun{background:var(--okbg)}
+.wk-why summary{cursor:pointer;color:var(--acc);font-size:.9rem;margin-top:6px}
+@media (max-width:520px){.wk-d span{font-size:.68rem}}
 .badge{font-size:.8rem;padding:2px 8px;border-radius:99px;background:var(--okbg);color:var(--ok);white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
 .rule table{border-collapse:collapse;margin:.5em 0}.rule td,.rule th{border:1px solid var(--line);padding:3px 10px;text-align:left}
@@ -2393,7 +2399,7 @@ function ePts(e){if(e.type=='exam')return e.void?0:Math.round((e.score||0)*5);
  if(e.type=='speak')return e.score!=null?Math.round(e.score/20):2;if(e.type=='alltag')return 5+Math.min(10,(e.rp||0)*5);
  if(e.score!=null&&e.total!=null)return e.score+(e.type=='nachricht'?5:0);return 5}
 function boardSum(pid){const L=ls.get('gaq_log_'+pid,[]),T=ls.get('gaq_time_'+pid,{}),PD=ls.get('gaq_pd_'+pid,{}),t=dkey(new Date());
- const dp=d=>{let p=Math.floor((T[d]||0)/60),n=0;for(const e of L)if(e.d==d&&e.type!='pomo'){p+=ePts(e);n++}const pl=PD[d]||0;p+=pl*5+(pl>=PLAN_SLOTS.length?20:0);return {p,n,min:Math.round((T[d]||0)/60),plan:pl}};
+ const dp=d=>{let p=Math.floor((T[d]||0)/60),n=0;for(const e of L)if(e.d==d&&e.type!='pomo'){p+=ePts(e);n++}const pl=PD[d]||0;p+=pl*5+(pl>=PLAN_N?20:0);return {p,n,min:Math.round((T[d]||0)/60),plan:pl}};
  const days=[];for(let i=0;i<7;i++)days.push(dp(dkey(new Date(Date.now()-i*864e5))).p);
  const all=new Set([...L.map(e=>e.d),...Object.keys(T)]);let total=0;for(const d of all)total+=dp(d).p;
  let streak=0;for(let i=0;i<400;i++){const d=dkey(new Date(Date.now()-i*864e5)),x=dp(d);if(x.min>=5||x.n>0)streak++;else if(i>0)break}
@@ -2419,7 +2425,7 @@ function boardPage(){app.innerHTML=`<a class="back">← Trang chính</a><h1>🏆
   app.querySelector('#bdb').innerHTML=`<div class="card" style="overflow-x:auto"><table style="width:100%"><tr><th></th>${cols.map(c=>`<th style="text-align:right">${c[0]}</th>`).join('')}<th style="text-align:right">Phút hôm nay</th><th style="text-align:right">Buổi học</th><th style="text-align:right">Chuỗi</th></tr>
   ${R.map((r,i)=>`<tr><td><img src="${avSrc(r.id)}" alt="" style="width:28px;height:28px;border-radius:6px;vertical-align:middle;margin-right:8px"><b>${esc(r.name)}</b><br><span class="lv">${r.s?r.src:'chưa có dữ liệu'}</span></td>
    ${cols.map(c=>{const L=lead(c[1])[i],v=c[1](r);return `<td style="text-align:right">${L?'👑 ':''}<b>${v==null?'–':v}</b></td>`}).join('')}
-   <td style="text-align:right">${r.s?r.s.today.min:'–'}</td><td style="text-align:right">${r.s?r.s.today.plan+'/'+PLAN_SLOTS.length:'–'}</td><td style="text-align:right">${r.s?'🔥 '+r.s.streak:'–'}</td></tr>`).join('')}</table>
+   <td style="text-align:right">${r.s?r.s.today.min:'–'}</td><td style="text-align:right">${r.s?r.s.today.plan+'/'+PLAN_N:'–'}</td><td style="text-align:right">${r.s?'🔥 '+r.s.streak:'–'}</td></tr>`).join('')}</table>
   ${BOARD_URL?`<p class="lv">${BD.busy?'Đang cập nhật…':BD.err=='nolink'?'Máy này chưa liên kết đồng bộ nên chưa gửi được điểm lên bảng chung.':BD.err=='auth'?'Máy chủ không nhận điểm: mã PIN không khớp với lần gửi đầu.':BD.err=='net'?'Không kết nối được máy chủ bảng xếp hạng.':'Điểm của bạn đã gửi lên bảng chung.'} <button class="lnk" id="bdr">Làm mới</button></p>`:'<p class="lv">Chưa nối máy chủ bảng xếp hạng nên chỉ thấy điểm của người từng học trên máy này.</p>'}</div>
   <div class="card"><h3>7 ngày qua</h3>${R.filter(r=>r.s).map(r=>{const mx=Math.max(1,...R.filter(x=>x.s).flatMap(x=>x.s.days));return `<p class="lv" style="margin:8px 0 2px"><b>${esc(r.name)}</b></p><div style="display:flex;gap:4px;align-items:flex-end;height:60px">${[...r.s.days].reverse().map(v=>`<div title="${v} điểm" style="flex:1;background:var(--acc);opacity:${v?1:.15};height:${Math.max(3,Math.round(v/mx*60))}px;border-radius:3px"></div>`).join('')}</div>`}).join('')}<p class="lv">Cột bên phải là hôm nay.</p></div>
   <div class="card rule"><h3>Cách tính điểm</h3><table><tr><th>Hoạt động</th><th style="text-align:right">Điểm</th></tr>
@@ -2485,10 +2491,16 @@ function skillsBox(){return '<h2>Luyện 4 kỹ năng</h2><div class="hubg">'+Ob
 const STRANDS={inp:['Nghe & đọc hiểu','#2d7fd3',['listen','story','shadow','ctest','kasus','zahl','luecke','ordnen','schild']],out:['Nói & viết','#c4552d',['talk','write','f432','backtr','gloss','sprech','nachricht','alltag']],lang:['Học có chủ đích','#7b4fd1',['quiz','exam','srs','rep','review','speak','lesson','hvpt','artikel','satz','konj']],flu:['Luyện trôi chảy','#1f8a63',['speed','fwrite','f432','shadow']]};
 function strandStats(days){const from=Date.now()-days*864e5,L=LOG.filter(e=>e.t>=from),o={};for(const k in STRANDS)o[k]=L.filter(e=>STRANDS[k][2].includes(e.type)).length;return o}
 /* ---- Buổi học hôm nay: xoay vòng bài luyện ---- */
-const PLAN_SLOTS=[['rep','Ôn lại',['rep']],['vocab','Từ vựng',['srs']],['gram','Ngữ pháp',['next','review','konj','artikel','satz','kasus']],['hear','Nghe',['shadow','luecke','zahl','dict','hv','hvpt']],
- ['read','Đọc',['speed','ordnen','schild','ctest','read']],['speak','Nói',['alltag','f432','sprech','talk','speak']],['write','Viết',['fwrite','nachricht','backtr','gloss','write']]];
+const PLAN_N=5,WD=['CN','T2','T3','T4','T5','T6','T7'],WDL=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+/* Lịch tuần: mỗi kỹ năng 3 buổi/tuần, cách nhau ít nhất 1 ngày (ôn giãn cách); T2-4-6 nghe → nói, T3-5-7 đọc → viết; Chủ nhật kiểm tra và ôn */
+const PLAN_WEEK={odd:{name:'Ngữ pháp mới · Nghe · Nói',slots:[['gram','Ngữ pháp mới',['next','review']],['hear','Nghe',['shadow','luecke','zahl','dict','hv','hvpt']],['speak','Nói',['alltag','f432','sprech','talk','speak']]]},
+ even:{name:'Ôn ngữ pháp · Đọc · Viết',slots:[['gram','Ôn ngữ pháp xen kẽ',['review','konj','artikel','satz','kasus']],['read','Đọc',['speed','ordnen','schild','ctest','read']],['write','Viết',['fwrite','nachricht','backtr','gloss','write']]]},
+ sun:{name:'Kiểm tra tuần · Nghe thư giãn · Nhật ký',slots:[['test','Kiểm tra tuần',['exam','review']],['fun','Nghe thư giãn',['alltag','hv','shadow']],['week','Nhật ký tuần',['write','fwrite']]]}};
+const planKind=w=>w==0?'sun':w%2?'odd':'even';
+const planSlots=d=>[['rep','Ôn lại',['rep']],['vocab','Từ vựng',['srs']],...PLAN_WEEK[planKind((d||new Date()).getDay())].slots];
+function nextExam(){for(const id of Object.keys(EXAMS)){const E=EXAMS[id];if(unlocked(E)&&best['w'+id]==null)return id}return null}
 function nextChap(){for(const g of GROUPS)for(const c of g[1]){const k=c[0];if(k<100&&QUIZ[k]&&lvOf(k)=='A1'&&!cnt('k'+k))return k}return null}
-function planMeta(m,st,nx){const D={rep:()=>{const a=repDue().length,b=relUnits().length;return ['🔁',`Ôn lại: ${a} câu dịch + ${b} bài cũ đến hạn`,a||b?Math.min(15,Math.ceil(a/2)+b*5):1,'data-sk="rep"']},srs:()=>{const d=srsDue();return ['🗂',`Ôn thẻ từ đến hạn${d.due?' ('+d.due+' thẻ)':''}`,5,'data-sk="srs"']},
+function planMeta(m,st,nx){const D={exam:()=>{const id=nextExam();return ['📝',`Làm đề: ${EXAMS[id].title} · ${EXAMS[id].sub}`,EXAMS[id].time||45,`data-de="${id}"`]},rep:()=>{const a=repDue().length,b=relUnits().length;return ['🔁',`Ôn lại: ${a} câu dịch + ${b} bài cũ đến hạn`,a||b?Math.min(15,Math.ceil(a/2)+b*5):1,'data-sk="rep"']},srs:()=>{const d=srsDue();return ['🗂',`Ôn thẻ từ đến hạn${d.due?' ('+d.due+' thẻ)':''}`,5,'data-sk="srs"']},
  next:()=>['📘',`Học chương mới: ${nx}. ${title(nx)}`,10,`data-k="${nx}"`],review:()=>['🔀','Ôn xen kẽ ngữ pháp 10 câu',5,'data-sk="review"'],
  konj:()=>['⏩','Chia động từ nhanh 20 câu',5,'data-sk="konj"'],artikel:()=>['⚡','der – die – das nhanh',5,'data-sk="artikel"'],satz:()=>['🔤','Xếp câu đúng trật tự',5,'data-sk="satz"'],kasus:()=>['🕵','Ai làm gì với ai? (Kasus)',5,'data-sk="kasus"'],
  shadow:()=>['🎧',`Nghe & shadowing „${st.t}“`,8,`data-dst="shadow:s${st.id}"`],luecke:()=>['🎧',`Nghe điền từ „${st.t}“`,6,`data-dst="luecke:${st.id}"`],zahl:()=>['🔢','Nghe số, giờ, giá tiền',5,'data-sk="zahl"'],
@@ -2500,19 +2512,29 @@ function planMeta(m,st,nx){const D={rep:()=>{const a=repDue().length,b=relUnits(
  gloss:()=>['📝','Dictogloss: nghe rồi viết lại',6,'data-sk="gloss"'],write:()=>['✍','Nhật ký viết',6,'data-sk="write"']};return D[m]()}
 const planHit=(m,nx)=>e=>m=='dict'?e.type=='listen'&&e.mode=='dict':m=='hv'?e.type=='listen'&&e.mode=='hv':m=='read'?e.type=='story':m=='next'?e.type=='quiz'&&e.k==nx:e.type==m;
 const planStrand=m=>m=='next'?'lang':(Object.keys(STRANDS).find(k=>STRANDS[k][2].includes(m=='dict'||m=='hv'?'listen':m=='read'?'story':m))||'lang');
-function planPick(t){const P=ls.get('gaq_plan_'+PID,{});if(P.d==t&&P.p)return P;const r=rngFrom('plan|'+t),nx=nextChap(),p={};
- for(const [id,,pool] of PLAN_SLOTS){const ok=pool.filter(m=>m!='next'||nx);const last=m=>{let x=0;for(const e of LOG)if(planHit(m,nx)(e)&&e.t>x)x=e.t;return x};
+function planPick(t){const P=ls.get('gaq_plan_'+PID,{});if(P.d==t&&P.p&&P.v==2)return P;const r=rngFrom('plan|'+t),nx=nextChap(),p={};
+ for(const [id,,pool] of planSlots()){const ok=pool.filter(m=>(m!='next'||nx)&&(m!='exam'||nextExam()));if(ok[0]=='next'||ok[0]=='exam'){p[id]=ok[0];continue}const last=m=>{let x=0;for(const e of LOG)if(planHit(m,nx)(e)&&e.t>x)x=e.t;return x};
   p[id]=shf(ok,r).sort((a,b)=>last(a)-last(b))[0]}
- const A1=STORIES.filter(x=>x.lv=='A1');const o={d:t,p,nx,st:A1[Math.floor(r()*A1.length)].id};ls.set('gaq_plan_'+PID,o);return o}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-swap]');if(!b)return;e.preventDefault();const t=dkey(new Date()),P=planPick(t),sl=PLAN_SLOTS.find(x=>x[0]==b.dataset.swap),nx=nextChap();
- const pool=sl[2].filter(m=>m!='next'||nx);P.p[sl[0]]=pool[(pool.indexOf(P.p[sl[0]])+1)%pool.length];ls.set('gaq_plan_'+PID,P);const y=scrollY;home();scrollTo(0,y)});
+ const A1=STORIES.filter(x=>x.lv=='A1');const o={v:2,d:t,p,nx,st:A1[Math.floor(r()*A1.length)].id};ls.set('gaq_plan_'+PID,o);return o}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-swap]');if(!b)return;e.preventDefault();const t=dkey(new Date()),P=planPick(t),sl=planSlots().find(x=>x[0]==b.dataset.swap),nx=nextChap();
+ const pool=sl[2].filter(m=>(m!='next'||nx)&&(m!='exam'||nextExam()));P.p[sl[0]]=pool[(pool.indexOf(P.p[sl[0]])+1)%pool.length];ls.set('gaq_plan_'+PID,P);const y=scrollY;home();scrollTo(0,y)});
+function weekStrip(){const now=new Date(),w=now.getDay(),mon=new Date(now);mon.setDate(now.getDate()-((w+6)%7));const PD=ls.get('gaq_pd_'+PID,{});
+ return `<div class="wkp">${[1,2,3,4,5,6,0].map((d,i)=>{const day=new Date(mon);day.setDate(mon.getDate()+i);const k=dkey(day),n=PD[k]||0,K=planKind(d),past=day<now&&k!=dkey(now);
+  return `<div class="wk-d${d==w?' wk-now':''}${K=='sun'?' wk-sun':''}"><b>${WD[d]}</b><span>${K=='odd'?'🎧 Nghe<br>🗣 Nói':K=='even'?'📖 Đọc<br>✍️ Viết':'📝 Kiểm tra<br>☕ Ôn nhẹ'}</span><em class="wk-n">${n?n+'/'+PLAN_N:past?'–':''}</em></div>`}).join('')}</div>`}
+const WEEK_WHY=`<ul class="lv">
+<li><b>Mỗi kỹ năng 3 buổi/tuần, cách ngày nhau.</b> Học rải ra nhiều buổi có khoảng nghỉ giúp nhớ lâu hơn học dồn một lúc (hiệu ứng giãn cách; Cepeda và cộng sự, 2006). Một ngày chỉ có 2 kỹ năng chính nên mỗi kỹ năng được làm đủ sâu.</li>
+<li><b>Ngày nào cũng ôn lại và thẻ từ, nhưng ngắn.</b> Lịch ôn của từng câu, từng từ được tính theo ngày, nên ôn đều mỗi ngày vài phút hiệu quả hơn để dồn (Kang, 2016).</li>
+<li><b>T2-4-6: nghe rồi nói; T3-5-7: đọc rồi viết.</b> Mỗi buổi có cả đầu vào lẫn đầu ra. Gộp hai buổi kề nhau thì một tuần cân đối bốn nhánh: nghe-đọc hiểu, nói-viết, học có chủ đích và luyện trôi chảy (Nation, 2007).</li>
+<li><b>Ngữ pháp mới chỉ vào T2-4-6, xen giữa là ôn xen kẽ.</b> Trộn nhiều chủ điểm trong một lượt ôn buộc não phân biệt các dạng, giúp nhớ lâu hơn ôn từng dạng riêng (Rohrer &amp; Taylor, 2007).</li>
+<li><b>Chủ nhật không học bài mới:</b> làm một đề kiểm tra (tự kiểm tra là cách ôn mạnh nhất; Roediger &amp; Karpicke, 2006), nghe thứ nhẹ nhàng và viết vài câu nhật ký tuần.</li></ul>
+<p class="lv" style="font-size:.85rem">Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., &amp; Rohrer, D. (2006). Distributed practice in verbal recall tasks. <i>Psychological Bulletin, 132</i>(3), 354–380. · Kang, S. H. K. (2016). Spaced repetition promotes efficient and effective learning. <i>Policy Insights from the Behavioral and Brain Sciences, 3</i>(1), 12–19. · Nation, I. S. P. (2007). The four strands. <i>Innovation in Language Learning and Teaching, 1</i>(1), 2–13. · Rohrer, D., &amp; Taylor, K. (2007). The shuffling of mathematics problems improves learning. <i>Instructional Science, 35</i>, 481–498. · Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning. <i>Psychological Science, 17</i>(3), 249–255.</p>`;
 function planBox(){const t=dkey(new Date()),L=LOG.filter(e=>e.d==t),P=planPick(t),nx=P.nx&&QUIZ[P.nx]?P.nx:nextChap();const st=STORIES.find(x=>x.id==P.st)||STORIES[0];
- const items=PLAN_SLOTS.map(([id,lab,pool])=>{let m=P.p[id];if(m=='next'&&!nx)m='review';const M=planMeta(m,st,nx);
-  const done=m=='rep'?(L.some(e=>e.type=='rep')||repDue().length==0)&&relUnits().length==0:m=='srs'?(L.some(e=>e.type=='srs')||srsDue().due+srsDue().fresh==0):L.some(planHit(m,nx));return {id,lab,m,M,done,n:pool.length}});
+ const items=planSlots().map(([id,lab,pool])=>{let m=P.p[id]||pool[0];if(m=='next'&&!nx)m='review';if(m=='exam'&&!nextExam())m='review';const M=planMeta(m,st,nx);
+  const done=m=='rep'?(L.some(e=>e.type=='rep')||repDue().length==0)&&relUnits().length==0:m=='srs'?(L.some(e=>e.type=='srs')||srsDue().due+srsDue().fresh==0):L.some(planHit(m,nx));return {id,lab,m,M,done,n:pool.filter(m=>(m!='next'||nx)&&(m!='exam'||nextExam())).length}});
  const n=items.filter(x=>x.done).length;{const PD=ls.get('gaq_pd_'+PID,{});if((PD[t]||0)<n){PD[t]=n;ls.set('gaq_pd_'+PID,PD)}}const S7=strandStats(7),mx=Math.max(1,...Object.values(S7)),weak=Object.keys(S7).sort((a,b)=>S7[a]-S7[b])[0];
- return `<div class="card"><div class="rh"><h2 class="lah">Buổi học hôm nay</h2><span class="badge">${n}/${items.length}</span></div><p class="lv">Khoảng 30–40 phút, mỗi kỹ năng một bài. Bài được <b>đổi mỗi ngày</b>: trang ưu tiên dạng bài bạn lâu chưa làm, để luyện xen kẽ nhiều dạng (Nation &amp; Yamamoto, 2012). Bấm ↻ để đổi sang dạng khác. Hôm nay đã học: <b>${fmtMin(studySec(t))}</b>.</p>
+ return `<div class="card"><div class="rh"><h2 class="lah">Buổi học hôm nay</h2><span class="badge">${n}/${items.length}</span></div><p class="lv"><b>${WDL[new Date().getDay()]}: ${PLAN_WEEK[planKind(new Date().getDay())].name}</b> · khoảng 35–45 phút. Ngày nào cũng ôn lại và thẻ từ; mỗi kỹ năng chỉ 3 buổi một tuần, cách ngày nhau. Bấm ↻ để đổi sang dạng bài khác cùng kỹ năng. Hôm nay đã học: <b>${fmtMin(studySec(t))}</b>.</p>${weekStrip()}
  <ul class="plan">${items.map(x=>`<li><span class="ck${x.done?' on':''}">${x.done?'✓':''}</span><button ${x.M[3]}>${x.M[0]} ${esc(x.M[1])}</button><span class="lv" style="margin-left:auto;white-space:nowrap"><span style="color:${STRANDS[planStrand(x.m)][1]}">●</span> ${x.lab} · ${x.M[2]} phút</span>${x.n>1?`<button class="say" data-swap="${x.id}" title="Đổi dạng bài khác" aria-label="Đổi dạng bài">↻</button>`:'<span style="width:30px"></span>'}</li>`).join('')}</ul>
- <p class="lv" style="margin-top:10px"><b>Cân bằng 7 ngày qua</b> (số hoạt động mỗi nhánh)</p>${Object.keys(STRANDS).map(k=>`<div class="sk"><span>${STRANDS[k][0]}</span><span>${S7[k]}</span><span class="ubar"><i style="width:${Math.round(S7[k]/mx*100)}%;background:${STRANDS[k][1]}"></i></span></div>`).join('')}
+ <details class="wk-why"><summary>Vì sao chia lịch như vậy?</summary>${WEEK_WHY}</details><p class="lv" style="margin-top:10px"><b>Cân bằng 7 ngày qua</b> (số hoạt động mỗi nhánh)</p>${Object.keys(STRANDS).map(k=>`<div class="sk"><span>${STRANDS[k][0]}</span><span>${S7[k]}</span><span class="ubar"><i style="width:${Math.round(S7[k]/mx*100)}%;background:${STRANDS[k][1]}"></i></span></div>`).join('')}
  <p class="lv">Nhánh đang ít nhất: <b>${STRANDS[weak][0]}</b> — ưu tiên nhánh này trong vài ngày tới.</p></div>`}
 
 
