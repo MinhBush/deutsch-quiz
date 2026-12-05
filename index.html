@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deutsch Grammatik Quiz A1–B1</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#26365a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deutsch">
 <style>
 :root{--bg:#faf8f5;--card:#fff;--ink:#1f1d1a;--mute:#6f6a62;--line:#e4dfd6;--acc:#a8326b;--acc2:#2f8f86;--ok:#1f7a4d;--okbg:#e3f4ea;--no:#b3261e;--nobg:#fbe6e4}
 @media (prefers-color-scheme:dark){:root{--bg:#191817;--card:#232220;--ink:#eeeae3;--mute:#a39d93;--line:#3a3835;--acc:#e07aa9;--acc2:#6cc5bb;--ok:#7dd3a4;--okbg:#1d3528;--no:#f2a19b;--nobg:#3d201e}}
@@ -2883,6 +2890,8 @@ function setProfile(id){PID=id;try{sessionStorage.setItem('gaq_pid',id)}catch(e)
  route();if(SYNC_URL&&syncCfg(id))syncNow({render:true})}
 {const q=new URL(location.href).searchParams.get('p');let s0=null;try{s0=sessionStorage.getItem('gaq_pid')}catch(e){}
  const init=PROFILES[q]?q:PROFILES[s0]?s0:null;init?setProfile(init):pick()}
+
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 </script>
 </body>
 </html>
